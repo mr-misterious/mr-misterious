@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>ACCESO DENEGADO</title>
+<style>
+  /* ============ FONTS ============ */
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Cinzel:wght@400;700;900&family=Cinzel+Decorative:wght@700;900&display=swap');
+
+  /* ============ RESET & VARS ============ */
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --gold: #d4a843;
+    --gold-bright: #f0c850;
+    --jade: #00a86b;
+    --jade-dark: #006644;
+    --terra: #c0603a;
+    --magenta: #e83e8c;
+    --obsidian: #0a0a0a;
+    --dark-brown: #1a1008;
+    --stone: #2a1f14;
+    --sand: #c8b89a;
+    --cyan: #00f0ff;
+    --green-term: #39ff14;
+    --glow-gold: 0 0 10px #d4a84388, 0 0 30px #d4a84333;
+    --glow-jade: 0 0 10px #00a86b88, 0 0 25px #00a86b33;
+    --glow-magenta: 0 0 10px #e83e8c88, 0 0 25px #e83e8c33;
+    --glow-fire: 0 0 15px #ff660088, 0 0 40px #ff330033;
+  }
+
+  html, body {
+    height: 100%;
+    overflow-x: hidden;
+    background: var(--obsidian);
+    color: #e0e0e0;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  /* ============================================================
+     LAYER 1 — LOCK SCREEN (digital/hacker aesthetic)
+     ============================================================ */
+
+  /* Scanlines — only active during lock */
+  #scanlines {
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg, transparent, transparent 2px,
+      rgba(0,0,0,0.15) 2px, rgba(0,0,0,0.15) 4px
+    );
+    pointer-events: none;
+    z-index: 10000;
+    transition: opacity 1s ease;
+  }
+  #scanlines.fade-out { opacity: 0; }
+
+  #lock-screen {
+    position: fixed;
+    inset: 0;
+    background: #050508;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .lock-particles {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .lock-particle {
+    position: absolute;
+    color: var(--cyan);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    opacity: 0.12;
+    animation: fall linear infinite;
+  }
+
+  @keyframes fall {
+    0% { transform: translateY(-20px); opacity: 0.12; }
+    100% { transform: translateY(100vh); opacity: 0; }
+  }
+
+  .lock-icon {
+    font-size: 3rem;
+    margin-bottom: 1.5rem;
+    animation: pulse-lock 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-lock {
+    0%, 100% { opacity: 0.4; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.1); }
+  }
+
+  .access-text {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #ff3333;
+    text-transform: uppercase;
+    letter-spacing: 0.3em;
+    text-shadow: 0 0 10px #ff333388, 0 0 30px #ff333344;
+    margin-bottom: 2rem;
+    text-align: center;
+    padding: 0 1rem;
+  }
+
+  .decrypt-btn {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--cyan);
+    background: transparent;
+    border: 1px solid var(--cyan);
+    padding: 0.8rem 2rem;
+    cursor: pointer;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    animation: blink-border 1.5s ease-in-out infinite;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .decrypt-btn:active {
+    background: var(--cyan);
+    color: #050508;
+  }
+
+  @keyframes blink-border {
+    0%, 100% { border-color: var(--cyan); box-shadow: 0 0 10px #00f0ff44; }
+    50% { border-color: transparent; box-shadow: none; }
+  }
+
+  /* ============ DECRYPT OVERLAY ============ */
+  #decrypt-overlay {
+    position: fixed;
+    inset: 0;
+    background: #050508;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    padding: 2rem;
+  }
+
+  .decrypt-text {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--green-term);
+    text-align: center;
+    line-height: 1.8;
+    max-width: 320px;
+    text-shadow: 0 0 10px #39ff1444;
+  }
+
+  .progress-bar {
+    width: 200px;
+    height: 2px;
+    background: #1a1a2e;
+    margin-top: 2rem;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--green-term);
+    box-shadow: 0 0 10px #39ff14;
+    transition: width 0.1s linear;
+  }
+
+  /* ============================================================
+     LAYER 2 — NEO-MAYA REVEALED CONTENT
+     ============================================================ */
+
+  #main-content {
+    display: none;
+    min-height: 100vh;
+    background: var(--obsidian);
+    position: relative;
+  }
+
+  #main-content.revealed {
+    display: block;
+    animation: mayaReveal 1.5s ease forwards;
+  }
+
+  @keyframes mayaReveal {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* ---- Mayan background pattern (repeating SVG) ---- */
+  #main-content::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0L35 10H25L30 0zM30 60L25 50H35L30 60zM0 30L10 25V35L0 30zM60 30L50 35V25L60 30zM15 15h30v30H15z' fill='%23d4a843' fill-rule='evenodd'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .maya-inner {
+    position: relative;
+    z-index: 1;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0 1.2rem 4rem;
+  }
+
+  /* ---- Mayan Pyramid Separator SVG ---- */
+  .pyramid-sep {
+    display: block;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 300px;
+    height: auto;
+  }
+
+  /* ---- Glyph Border Frame ---- */
+  .glyph-frame {
+    border: 2px solid var(--gold);
+    border-right: 2px solid var(--gold) !important;
+    border-image: repeating-linear-gradient(
+      90deg,
+      var(--gold) 0px, var(--gold) 8px,
+      transparent 8px, transparent 12px,
+      var(--jade) 12px, var(--jade) 20px,
+      transparent 20px, transparent 24px
+    ) 2;
+    padding: 1.2rem;
+    position: relative;
+  }
+
+  /* Corner ornaments */
+  .glyph-frame::before,
+  .glyph-frame::after {
+    content: '◆';
+    position: absolute;
+    color: var(--gold);
+    font-size: 0.7rem;
+    text-shadow: var(--glow-gold);
+  }
+  .glyph-frame::before { top: -6px; left: -2px; }
+  .glyph-frame::after { top: -6px; right: -2px; }
+
+  /* ---- Title Block ---- */
+  .maya-header {
+    text-align: center;
+    padding: 2.5rem 0 1rem;
+  }
+
+  .cycle-tag {
+    display: inline-block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.55rem;
+    color: var(--obsidian);
+    background: var(--gold);
+    padding: 0.2rem 1rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+  }
+
+  .maya-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: var(--gold-bright);
+    text-transform: uppercase;
+    line-height: 1.1;
+    text-shadow: var(--glow-gold), 0 2px 20px rgba(212,168,67,0.3);
+    margin-bottom: 0.6rem;
+  }
+
+  .maya-subtitle {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--jade);
+    letter-spacing: 0.25em;
+    text-shadow: var(--glow-jade);
+    text-transform: uppercase;
+  }
+
+  /* Slow golden pulse on title */
+  .maya-title {
+    animation: goldPulse 4s ease-in-out infinite;
+  }
+
+  @keyframes goldPulse {
+    0%, 100% { text-shadow: var(--glow-gold), 0 2px 20px rgba(212,168,67,0.3); }
+    50% { text-shadow: 0 0 20px #f0c85088, 0 0 50px #d4a84355, 0 2px 30px rgba(212,168,67,0.5); }
+  }
+
+  /* ---- Sections ---- */
+  .maya-section {
+    margin-bottom: 2rem;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .maya-section.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .section-heading {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 0.35em;
+    margin-bottom: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .section-heading::before {
+    content: '𐊀';
+    font-size: 1rem;
+    color: var(--jade);
+  }
+
+  .maya-divider {
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold), var(--jade), var(--gold));
+    margin-bottom: 1rem;
+    opacity: 0.5;
+  }
+
+  /* stepped divider */
+  .step-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin: 2rem 0;
+    height: 20px;
+  }
+
+  .step-divider .step {
+    background: var(--gold);
+    opacity: 0.3;
+  }
+
+  .step-divider .s1 { width: 40%; height: 2px; }
+  .step-divider .s2 { width: 8px; height: 6px; }
+  .step-divider .s3 { width: 6px; height: 10px; }
+  .step-divider .s4 { width: 8px; height: 16px; }
+  .step-divider .s5 { width: 10px; height: 20px; background: var(--jade); opacity: 0.5; }
+  .step-divider .s4b { width: 8px; height: 16px; }
+  .step-divider .s3b { width: 6px; height: 10px; }
+  .step-divider .s2b { width: 8px; height: 6px; }
+  .step-divider .s1b { width: 40%; height: 2px; }
+
+  /* ---- Prophecy Text ---- */
+  .prophecy {
+    font-family: 'Cinzel', serif;
+    font-size: 0.9rem;
+    line-height: 1.8;
+    color: var(--sand);
+    text-align: center;
+    font-style: italic;
+  }
+
+  .prophecy .sacred {
+    color: var(--gold-bright);
+    font-style: normal;
+    font-weight: 700;
+    text-shadow: 0 0 8px #d4a84344;
+  }
+
+  /* ---- Date & Location ---- */
+  .date-block {
+    background: linear-gradient(135deg, #130e06, #1a1008);
+    border: 1px solid #3a2a14;
+    border-left: 3px solid var(--gold);
+    padding: 1.2rem;
+  }
+
+  .date-main {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--gold-bright);
+    margin-bottom: 0.3rem;
+    text-shadow: var(--glow-gold);
+  }
+
+  .date-detail {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    color: var(--jade);
+    margin-bottom: 0.8rem;
+    letter-spacing: 0.1em;
+  }
+
+  .location-name {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    color: var(--terra);
+    margin-bottom: 1rem;
+    letter-spacing: 0.05em;
+  }
+
+  .coord-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--jade);
+    background: transparent;
+    border: 1px solid var(--jade);
+    padding: 0.7rem 1.2rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .coord-btn:active {
+    background: var(--jade);
+    color: var(--obsidian);
+    box-shadow: var(--glow-jade);
+  }
+
+  /* ---- DJs / Chamanes del Ritmo ---- */
+  .dj-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .dj-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: linear-gradient(135deg, #110d06, #1a1008);
+    border: 1px solid #2a1f14;
+    border-left: 3px solid var(--terra);
+    padding: 0.8rem 1rem;
+    transition: all 0.3s ease;
+    cursor: default;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .dj-card:active {
+    border-left-color: var(--magenta);
+    box-shadow: var(--glow-magenta);
+  }
+
+  .dj-avatar {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+    border: 1px solid #3a2a14;
+    background: #0d0a05;
+  }
+
+  .dj-name {
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--gold-bright);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .dj-desc {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: #665540;
+    margin-top: 0.15rem;
+  }
+
+  /* ---- Ofrendas y Elixires ---- */
+  .offering-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.8rem;
+  }
+
+  .offering-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 0.5rem;
+    background: linear-gradient(180deg, #110d06, #0d0a05);
+    border: 1px solid #2a1f14;
+    cursor: default;
+    transition: all 0.4s ease;
+    -webkit-tap-highlight-color: transparent;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* altar glow on touch */
+  .offering-item::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 10%;
+    width: 80%;
+    height: 0;
+    background: radial-gradient(ellipse at center bottom, rgba(212,168,67,0.4), transparent);
+    transition: height 0.4s ease;
+    pointer-events: none;
+  }
+
+  .offering-item.lit::after {
+    height: 100%;
+  }
+
+  .offering-icon {
+    font-size: 1.8rem;
+    transition: transform 0.4s ease, filter 0.4s ease;
+    position: relative;
+    z-index: 1;
+    animation: ember 3s ease-in-out infinite;
+  }
+
+  @keyframes ember {
+    0%, 100% { filter: brightness(0.8); }
+    50% { filter: brightness(1.1); }
+  }
+
+  .offering-item.lit .offering-icon {
+    transform: scale(1.25);
+    filter: brightness(1.4) drop-shadow(0 0 8px #d4a84388);
+  }
+
+  .offering-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    color: #665540;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    transition: color 0.4s ease;
+  }
+
+  .offering-item.lit .offering-label {
+    color: var(--gold);
+  }
+
+  /* ---- Celebration Button ---- */
+  .celebration-section {
+    text-align: center;
+    margin: 3rem 0 2rem;
+  }
+
+  .fire-btn {
+    font-size: 3rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    position: relative;
+    animation: fireFloat 3s ease-in-out infinite;
+  }
+
+  @keyframes fireFloat {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-8px) scale(1.05); }
+  }
+
+  .fire-btn:active {
+    transform: scale(1.3) !important;
+  }
+
+  .fire-hint {
+    font-family: 'Cinzel', serif;
+    font-size: 0.55rem;
+    color: #3a2a14;
+    margin-top: 0.6rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+  }
+
+  /* ---- Gold Confetti ---- */
+  .confetti-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9998;
+  }
+
+  .confetti-piece {
+    position: absolute;
+    top: -10px;
+    animation: confetti-fall linear forwards;
+  }
+
+  @keyframes confetti-fall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ---- Fire Particles ---- */
+  .fire-particle {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: fireRise ease-out forwards;
+  }
+
+  @keyframes fireRise {
+    0% { transform: translateY(0) scale(1); opacity: 0.9; }
+    100% { transform: translateY(-200px) scale(0); opacity: 0; }
+  }
+
+  /* ---- Torch Flash ---- */
+  .torch-flash {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9997;
+    animation: torchStrobe 0.8s ease forwards;
+  }
+
+  @keyframes torchStrobe {
+    0% { background: rgba(212,168,67,0.25); }
+    15% { background: rgba(255,102,0,0.2); }
+    30% { background: rgba(232,62,140,0.15); }
+    50% { background: rgba(0,168,107,0.1); }
+    100% { background: transparent; }
+  }
+
+  /* ---- Footer ---- */
+  .maya-footer {
+    text-align: center;
+    padding: 2rem 0 1rem;
+  }
+
+  .maya-footer p {
+    font-family: 'Cinzel', serif;
+    font-size: 0.5rem;
+    color: #2a1f14;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+  }
+
+  /* ---- Scroll fade-in observer ---- */
+  .maya-section {
+    will-change: opacity, transform;
+  }
+
+  /* ---- Responsive ---- */
+  @media (min-width: 480px) {
+    .maya-title { font-size: 2.8rem; }
+    .offering-grid { gap: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Scanlines overlay (digital layer only) -->
+<div id="scanlines"></div>
+
+<!-- ============================================================
+     LAYER 1 — LOCK SCREEN
+     ============================================================ -->
+<div id="lock-screen">
+  <div class="lock-particles" id="particles"></div>
+  <div class="lock-icon">🔒</div>
+  <div class="access-text">ACCESO DENEGADO</div>
+  <button class="decrypt-btn" id="decrypt-trigger">&gt; Toca para Descifrar &lt;</button>
+</div>
+
+<!-- ============ DECRYPT OVERLAY ============ -->
+<div id="decrypt-overlay">
+  <div class="decrypt-text" id="decrypt-log"></div>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progress-fill"></div>
+  </div>
+</div>
+
+<!-- ============================================================
+     LAYER 2 — NEO-MAYA REVEALED CONTENT
+     ============================================================ -->
+<div id="main-content">
+  <div class="maya-inner">
+
+    <!-- Title -->
+    <div class="maya-header maya-section">
+      <div class="cycle-tag">Ciclo 30 // Profecia Activa</div>
+      <h1 class="maya-title">Renacimiento</h1>
+      <div class="maya-subtitle">Lino & Alberto // 30 Ciclos Completados</div>
+    </div>
+
+    <!-- Pyramid separator -->
+    <div class="step-divider maya-section">
+      <div class="step s1"></div>
+      <div class="step s2"></div>
+      <div class="step s3"></div>
+      <div class="step s4"></div>
+      <div class="step s5"></div>
+      <div class="step s4b"></div>
+      <div class="step s3b"></div>
+      <div class="step s2b"></div>
+      <div class="step s1b"></div>
+    </div>
+
+    <!-- Prophecy / Briefing -->
+    <div class="maya-section">
+      <div class="glyph-frame">
+        <p class="prophecy">
+          Los astros se alinean en el <span class="sacred">equinoccio de marzo</span>.
+          Los elegidos deberan presentarse en el <span class="sacred">punto sagrado</span>.
+          Habra fuego, musica ritual, y elixires ancestrales.
+          Quien no acuda sera olvidado por los dioses del ritmo.
+          <span class="sacred">No faltes.</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- Pyramid separator -->
+    <div class="step-divider maya-section">
+      <div class="step s1"></div>
+      <div class="step s2"></div>
+      <div class="step s3"></div>
+      <div class="step s4"></div>
+      <div class="step s5"></div>
+      <div class="step s4b"></div>
+      <div class="step s3b"></div>
+      <div class="step s2b"></div>
+      <div class="step s1b"></div>
+    </div>
+
+    <!-- Date & Location -->
+    <div class="maya-section">
+      <div class="section-heading">Coordenadas Sagradas</div>
+      <div class="maya-divider"></div>
+      <div class="date-block">
+        <div class="date-main">20 — 21 — 22 Marzo 2026</div>
+        <div class="date-detail">Viernes a Domingo // Fin del ritual: Domingo 17:00h</div>
+        <div class="location-name">Piedralaves — Avila</div>
+        <a class="coord-btn" href="https://www.google.com/maps/place/05440+Piedralaves,+%C3%81vila/@40.3169978,-4.6980117,15z" target="_blank" rel="noopener">
+          🗿 Abrir Coordenadas Sagradas
+        </a>
+      </div>
+    </div>
+
+    <!-- DJs / Chamanes del Ritmo -->
+    <div class="maya-section">
+      <div class="section-heading">Chamanes del Ritmo</div>
+      <div class="maya-divider"></div>
+      <div class="dj-grid">
+        <div class="dj-card">
+          <div class="dj-avatar">🍈</div>
+          <div class="dj-info">
+            <div class="dj-name">Melon</div>
+            <div class="dj-desc">frecuencias frescas // vibraciones sagradas</div>
+          </div>
+        </div>
+        <div class="dj-card">
+          <div class="dj-avatar">🔑</div>
+          <div class="dj-info">
+            <div class="dj-name">K-B</div>
+            <div class="dj-desc">surcos ancestrales // transmisiones cifradas</div>
+          </div>
+        </div>
+        <div class="dj-card">
+          <div class="dj-avatar">🍮</div>
+          <div class="dj-info">
+            <div class="dj-name">Panna</div>
+            <div class="dj-desc">capas suaves // bajo ceremonial</div>
+          </div>
+        </div>
+        <div class="dj-card">
+          <div class="dj-avatar">🦇</div>
+          <div class="dj-info">
+            <div class="dj-name">Psyferatu</div>
+            <div class="dj-desc">psy oscuro // ritual nocturno</div>
+          </div>
+        </div>
+        <div class="dj-card">
+          <div class="dj-avatar">🎹</div>
+          <div class="dj-info">
+            <div class="dj-name">lu.k.toni</div>
+            <div class="dj-desc">senales melodicas // eco profundo</div>
+          </div>
+        </div>
+        <div class="dj-card">
+          <div class="dj-avatar">❓</div>
+          <div class="dj-info">
+            <div class="dj-name">TBA Artists</div>
+            <div class="dj-desc">clasificado // pendiente de revelacion</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pyramid separator -->
+    <div class="step-divider maya-section">
+      <div class="step s1"></div>
+      <div class="step s2"></div>
+      <div class="step s3"></div>
+      <div class="step s4"></div>
+      <div class="step s5"></div>
+      <div class="step s4b"></div>
+      <div class="step s3b"></div>
+      <div class="step s2b"></div>
+      <div class="step s1b"></div>
+    </div>
+
+    <!-- Ofrendas y Elixires -->
+    <div class="maya-section">
+      <div class="section-heading">Ofrendas y Elixires</div>
+      <div class="maya-divider"></div>
+      <div class="offering-grid">
+        <div class="offering-item" data-altar>
+          <span class="offering-icon">🔥</span>
+          <span class="offering-label">Parrilla</span>
+        </div>
+        <div class="offering-item" data-altar>
+          <span class="offering-icon">🍺</span>
+          <span class="offering-label">Cerveza</span>
+        </div>
+        <div class="offering-item" data-altar>
+          <span class="offering-icon">🍷</span>
+          <span class="offering-label">Vino</span>
+        </div>
+        <div class="offering-item" data-altar>
+          <span class="offering-icon">🧊</span>
+          <span class="offering-label">Hielo</span>
+        </div>
+        <div class="offering-item" data-altar>
+          <span class="offering-icon">🛏️</span>
+          <span class="offering-label">Camas</span>
+        </div>
+        <div class="offering-item" data-altar>
+          <span class="offering-icon">🚿</span>
+          <span class="offering-label">Duchas</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Celebration Button -->
+    <div class="celebration-section maya-section">
+      <button class="fire-btn" id="fire-trigger">🏛️</button>
+      <div class="fire-hint">[ invocar celebracion ]</div>
+    </div>
+
+    <!-- Footer -->
+    <div class="maya-footer maya-section">
+      <svg class="pyramid-sep" viewBox="0 0 300 30" xmlns="http://www.w3.org/2000/svg">
+        <line x1="0" y1="15" x2="110" y2="15" stroke="#2a1f14" stroke-width="1"/>
+        <polygon points="130,15 140,5 150,0 160,5 170,15 160,25 150,30 140,25" fill="none" stroke="#3a2a14" stroke-width="1"/>
+        <circle cx="150" cy="15" r="3" fill="#3a2a14"/>
+        <line x1="190" y1="15" x2="300" y2="15" stroke="#2a1f14" stroke-width="1"/>
+      </svg>
+      <p>Renacimiento // Ciclo 30 // Piedralaves 2026</p>
+    </div>
+
+  </div>
+</div>
+
+<!-- Confetti container -->
+<div class="confetti-container" id="confetti-container"></div>
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+(function() {
+  'use strict';
+
+  /* ---- Matrix rain on lock screen ---- */
+  var particlesEl = document.getElementById('particles');
+  var chars = '01アイウエオカキクケコ{}[]<>/\\|=+-*&#@!?';
+  for (var i = 0; i < 40; i++) {
+    var span = document.createElement('span');
+    span.className = 'lock-particle';
+    span.textContent = chars[Math.floor(Math.random() * chars.length)];
+    span.style.left = Math.random() * 100 + '%';
+    span.style.animationDuration = (3 + Math.random() * 6) + 's';
+    span.style.animationDelay = (Math.random() * 5) + 's';
+    particlesEl.appendChild(span);
+  }
+
+  /* ---- Decrypt sequence ---- */
+  var lockScreen = document.getElementById('lock-screen');
+  var scanlines = document.getElementById('scanlines');
+  var overlay = document.getElementById('decrypt-overlay');
+  var decryptLog = document.getElementById('decrypt-log');
+  var progressFill = document.getElementById('progress-fill');
+  var mainContent = document.getElementById('main-content');
+  var decryptBtn = document.getElementById('decrypt-trigger');
+
+  var logLines = [
+    '> Iniciando secuencia de descifrado...',
+    '> Atravesando barrera de fuego [████████] OK',
+    '> Verificando identidad... ELEGIDO CONFIRMADO',
+    '> Decodificando coordenadas... 40.3170°N, 4.6980°W',
+    '> Cargando profecia clasificada...',
+    '> Invocando chamanes del ritmo...',
+    '> Preparando ofrendas y elixires...',
+    '> ESTADO: ACCESO CONCEDIDO ✓'
+  ];
+
+  var decrypted = false;
+
+  function startDecrypt(e) {
+    if (e) e.preventDefault();
+    if (decrypted) return;
+    decrypted = true;
+
+    lockScreen.style.display = 'none';
+    overlay.style.display = 'flex';
+
+    var idx = 0;
+    var total = logLines.length;
+
+    function typeNextLine() {
+      if (idx >= total) {
+        setTimeout(function() {
+          overlay.style.display = 'none';
+          scanlines.classList.add('fade-out');
+          mainContent.classList.add('revealed');
+          initScrollObserver();
+        }, 600);
+        return;
+      }
+
+      var line = logLines[idx];
+      var lineEl = document.createElement('div');
+      decryptLog.appendChild(lineEl);
+      var charIdx = 0;
+      var scramble = '█▓▒░@#$%&*!?<>';
+
+      function typeLetter() {
+        if (charIdx <= line.length) {
+          var revealed = line.substring(0, charIdx);
+          var rem = line.length - charIdx;
+          var sc = '';
+          for (var s = 0; s < Math.min(rem, 3); s++) {
+            sc += scramble[Math.floor(Math.random() * scramble.length)];
+          }
+          lineEl.textContent = revealed + sc;
+          charIdx++;
+          setTimeout(typeLetter, 20 + Math.random() * 15);
+        } else {
+          lineEl.textContent = line;
+          idx++;
+          progressFill.style.width = ((idx / total) * 100) + '%';
+          setTimeout(typeNextLine, 200 + Math.random() * 150);
+        }
+      }
+      typeLetter();
+    }
+
+    typeNextLine();
+  }
+
+  decryptBtn.addEventListener('click', startDecrypt);
+  lockScreen.addEventListener('click', startDecrypt);
+
+  /* ---- Scroll observer for section fade-in ---- */
+  function initScrollObserver() {
+    var sections = document.querySelectorAll('.maya-section');
+
+    if ('IntersectionObserver' in window) {
+      var obs = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      }, { threshold: 0.15 });
+
+      sections.forEach(function(s) { obs.observe(s); });
+    } else {
+      /* Fallback: show all */
+      sections.forEach(function(s) { s.classList.add('visible'); });
+    }
+  }
+
+  /* ---- Altar glow on touch for offerings ---- */
+  document.querySelectorAll('[data-altar]').forEach(function(el) {
+    el.addEventListener('touchstart', function() { this.classList.add('lit'); }, { passive: true });
+    el.addEventListener('touchend', function() {
+      var self = this;
+      setTimeout(function() { self.classList.remove('lit'); }, 300);
+    });
+    el.addEventListener('mousedown', function() { this.classList.add('lit'); });
+    el.addEventListener('mouseup', function() {
+      var self = this;
+      setTimeout(function() { self.classList.remove('lit'); }, 300);
+    });
+  });
+
+  /* ---- Fire celebration button ---- */
+  var fireBtn = document.getElementById('fire-trigger');
+  var confettiContainer = document.getElementById('confetti-container');
+
+  function launchCelebration() {
+    /* Torch flash */
+    var flash = document.createElement('div');
+    flash.className = 'torch-flash';
+    document.body.appendChild(flash);
+    flash.addEventListener('animationend', function() { flash.remove(); });
+
+    /* Gold confetti */
+    var colors = ['#d4a843', '#f0c850', '#c0603a', '#00a86b', '#e83e8c', '#ff6600'];
+    for (var i = 0; i < 70; i++) {
+      var piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.random() * 100 + '%';
+      piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+      piece.style.width = (4 + Math.random() * 8) + 'px';
+      piece.style.height = (3 + Math.random() * 6) + 'px';
+      piece.style.borderRadius = Math.random() > 0.6 ? '50%' : '0';
+      piece.style.animationDuration = (1.5 + Math.random() * 2.5) + 's';
+      piece.style.animationDelay = (Math.random() * 0.6) + 's';
+      confettiContainer.appendChild(piece);
+      piece.addEventListener('animationend', function() { this.remove(); });
+    }
+
+    /* Fire particles rising from bottom */
+    for (var j = 0; j < 25; j++) {
+      var fire = document.createElement('div');
+      fire.className = 'fire-particle';
+      var size = 4 + Math.random() * 10;
+      fire.style.width = size + 'px';
+      fire.style.height = size + 'px';
+      fire.style.left = (20 + Math.random() * 60) + '%';
+      fire.style.bottom = '0';
+      fire.style.background = 'radial-gradient(circle, #ff6600, #d4a843)';
+      fire.style.animationDuration = (1 + Math.random() * 1.5) + 's';
+      fire.style.animationDelay = (Math.random() * 0.5) + 's';
+      fire.style.position = 'fixed';
+      fire.style.zIndex = '9998';
+      document.body.appendChild(fire);
+      fire.addEventListener('animationend', function() { this.remove(); });
+    }
+  }
+
+  fireBtn.addEventListener('click', launchCelebration);
+
+})();
+</script>
+
+</body>
+</html>
