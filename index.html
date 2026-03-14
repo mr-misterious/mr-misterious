@@ -566,6 +566,182 @@
     color: var(--gold);
   }
 
+  /* ---- Ofrendas Magicas (pricing tiers) ---- */
+  .ofrendas-magic-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--gold-bright);
+    text-align: center;
+    text-shadow: var(--glow-gold);
+    margin-bottom: 0.4rem;
+  }
+
+  .ofrendas-magic-sub {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    color: var(--terra);
+    text-align: center;
+    font-style: italic;
+    margin-bottom: 1.5rem;
+    letter-spacing: 0.05em;
+  }
+
+  .tier-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .tier-card {
+    position: relative;
+    background: linear-gradient(135deg, #110d06, #1a1008);
+    border: 1px solid #2a1f14;
+    padding: 1.1rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    cursor: default;
+    -webkit-tap-highlight-color: transparent;
+    overflow: hidden;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  /* Glyph-style top/bottom borders */
+  .tier-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--gold) 0px, var(--gold) 6px,
+      transparent 6px, transparent 10px,
+      var(--jade-dark) 10px, var(--jade-dark) 16px,
+      transparent 16px, transparent 20px
+    );
+    opacity: 0.5;
+  }
+
+  /* Altar glow on touch */
+  .tier-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(212,168,67,0.15), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+  }
+
+  .tier-card.lit::after {
+    opacity: 1;
+  }
+
+  .tier-card.lit {
+    border-color: var(--gold);
+    box-shadow: var(--glow-gold);
+  }
+
+  .tier-emoji {
+    font-size: 1.8rem;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .tier-body {
+    flex: 1;
+    position: relative;
+    z-index: 1;
+  }
+
+  .tier-name {
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--gold-bright);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .tier-price {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.1rem;
+    font-weight: 900;
+    color: var(--jade);
+    text-shadow: var(--glow-jade);
+    margin: 0.2rem 0;
+  }
+
+  .tier-desc {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: #665540;
+  }
+
+  /* Featured tier — Ritual Completo */
+  .tier-card.featured {
+    border: 1px solid var(--gold);
+    box-shadow: var(--glow-gold);
+    background: linear-gradient(135deg, #1a1408, #221a0c);
+    animation: featuredPulse 3s ease-in-out infinite;
+  }
+
+  @keyframes featuredPulse {
+    0%, 100% { box-shadow: 0 0 10px #d4a84333, 0 0 25px #d4a84311; border-color: var(--gold); }
+    50% { box-shadow: 0 0 20px #f0c85055, 0 0 45px #d4a84333; border-color: var(--gold-bright); }
+  }
+
+  .tier-card.featured .tier-name {
+    color: #fff;
+  }
+
+  .tier-card.featured .tier-price {
+    color: var(--gold-bright);
+    text-shadow: var(--glow-gold);
+    font-size: 1.25rem;
+  }
+
+  /* Footer inscription */
+  .ofrendas-footer {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    color: #665540;
+    text-align: center;
+    font-style: italic;
+    margin-top: 1.3rem;
+    line-height: 1.6;
+  }
+
+  .sacerdote-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--jade);
+    background: transparent;
+    border: 1px solid var(--jade);
+    padding: 0.7rem 1.2rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    text-decoration: none;
+    margin-top: 1rem;
+    transition: all 0.3s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .sacerdote-btn:active {
+    background: var(--jade);
+    color: var(--obsidian);
+    box-shadow: var(--glow-jade);
+  }
+
   /* ---- Celebration Button ---- */
   .celebration-section {
     text-align: center;
@@ -859,6 +1035,63 @@
       </div>
     </div>
 
+    <!-- Pyramid separator -->
+    <div class="step-divider maya-section">
+      <div class="step s1"></div>
+      <div class="step s2"></div>
+      <div class="step s3"></div>
+      <div class="step s4"></div>
+      <div class="step s5"></div>
+      <div class="step s4b"></div>
+      <div class="step s3b"></div>
+      <div class="step s2b"></div>
+      <div class="step s1b"></div>
+    </div>
+
+    <!-- Ofrendas Magicas -->
+    <div class="maya-section">
+      <div class="ofrendas-magic-title">⚗️ Ofrendas Magicas</div>
+      <div class="ofrendas-magic-sub">Los dioses no trabajan gratis. Tampoco el DJ.</div>
+
+      <div class="tier-stack">
+        <div class="tier-card" data-tier>
+          <div class="tier-emoji">🌅</div>
+          <div class="tier-body">
+            <div class="tier-name">Ritual de Dia</div>
+            <div class="tier-price">15€</div>
+            <div class="tier-desc">Acceso a la celebracion diurna</div>
+          </div>
+        </div>
+
+        <div class="tier-card" data-tier>
+          <div class="tier-emoji">🌗</div>
+          <div class="tier-body">
+            <div class="tier-name">Ritual de Dia + Noche</div>
+            <div class="tier-price">25€</div>
+            <div class="tier-desc">Acceso completo al dia y continuar hasta la noche</div>
+          </div>
+        </div>
+
+        <div class="tier-card" data-tier>
+          <div class="tier-emoji">💎</div>
+          <div class="tier-body">
+            <div class="tier-name">Ritual Completo</div>
+            <div class="tier-price">40€</div>
+            <div class="tier-desc">La experiencia total del templo, de principio a fin</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="ofrendas-footer">
+        Coordina tu ofrenda con los sacerdotes organizadores antes del dia sagrado.
+      </p>
+      <div style="text-align:center;">
+        <a class="sacerdote-btn" href="https://wa.me/34638370986" target="_blank" rel="noopener">
+          📲 Contactar al Sacerdote
+        </a>
+      </div>
+    </div>
+
     <!-- Celebration Button -->
     <div class="celebration-section maya-section">
       <button class="fire-btn" id="fire-trigger">🏛️</button>
@@ -1001,6 +1234,20 @@
 
   /* ---- Altar glow on touch for offerings ---- */
   document.querySelectorAll('[data-altar]').forEach(function(el) {
+    el.addEventListener('touchstart', function() { this.classList.add('lit'); }, { passive: true });
+    el.addEventListener('touchend', function() {
+      var self = this;
+      setTimeout(function() { self.classList.remove('lit'); }, 300);
+    });
+    el.addEventListener('mousedown', function() { this.classList.add('lit'); });
+    el.addEventListener('mouseup', function() {
+      var self = this;
+      setTimeout(function() { self.classList.remove('lit'); }, 300);
+    });
+  });
+
+  /* ---- Tier card altar glow on touch ---- */
+  document.querySelectorAll('[data-tier]').forEach(function(el) {
     el.addEventListener('touchstart', function() { this.classList.add('lit'); }, { passive: true });
     el.addEventListener('touchend', function() {
       var self = this;
